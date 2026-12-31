@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:transparent;font-family:Montserrat,"Helvetica Neue",Arial,sans-serif;color:#1B1B4B}
+.box{max-width:520px;margin:0 auto;padding:22px 20px}
+h2{text-align:center;color:#3E2A1E;margin:0 0 4px;font-size:45px;font-weight:700;letter-spacing:.3px}
+p.sub{text-align:center;white-space:nowrap;color:#3E2A1E;margin:0 0 18px;font-size:18px;opacity:.75}
+label.t{color: #3E2A1E;text-align:center;color:#3E2A1E;display:block;font-size:18px;font-weight:600;margin:14px 0 6px}
+.row{display:flex;gap:10px}
+.row>div{flex:1}
+.row>div.mes{flex:1.6}
+input,select{text-align:center;width:100%;height:44px;border:1px solid #3E2A1E;border-radius:8px;background:#fff;padding:0 12px;font-size:15px;font-family:inherit;color:#3E2A1E}
+input:focus,select:focus{outline:2px solid #C42B6B;outline-offset:1px}
+.small{text-align:center;font-size:14px;margin-bottom:4px;opacity:.7}
+.pref{display:flex;gap:12px}
+.pref label{justify-content:center;flex:1;display:flex;align-items:center;gap:8px;border:1px solid #3E2A1E;border-radius:8px;padding:11px 12px;cursor:pointer;font-size:15px;background:#fff}
+.pref input{width:auto;height:auto;accent-color:#C42B6B}
+button.go{margin-top:20px;width:100%;height:50px;border:0;border-radius:40px;background:#C42B6B;color:#fff;font-size:25px;font-weight:600;font-family:inherit;cursor:pointer;letter-spacing:.5px}
+button.go:hover{background:#a82258}
+.err{color:#C42B6B;font-size:13px;margin-top:10px;min-height:18px}
+.ov{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(27,27,75,.55);align-items:center;justify-content:center;padding:16px;z-index:9}
+.ov.on{display:flex}
+.card{background:#FBFAF7;border-radius:18px;max-width:440px;width:100%;max-height:100%;overflow:auto;padding:26px 24px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3);position:relative}
+.card .x{position:absolute;top:10px;right:14px;border:0;background:none;font-size:26px;cursor:pointer;color:#1B1B4B}
+.card .k{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#C42B6B;font-weight:600}
+.card h3{margin:6px 0 10px;font-size:34px;font-weight:700}
+.card .c{font-size:16px;font-weight:600;margin-bottom:10px}
+.card .d{font-size:15px;line-height:1.5;opacity:.9;text-align:left}
+.card button.go{margin-top:22px}
+</style></head><body>
+<div class="box">
+  <h2>¿Qué Nahual eres?</h2>
+  <p class="sub">Ingresa tu fecha de nacimiento y descubre tu Nahual:</p>
+  <div class="row">
+    <div><div class="small">Día</div><input id="d" type="text" inputmode="numeric" maxlength="2" placeholder="DD"></div>
+    <div class="mes"><div class="small">Mes</div>
+      <select id="m"><option value="">Mes</option><option>Enero</option><option>Febrero</option><option>Marzo</option><option>Abril</option><option>Mayo</option><option>Junio</option><option>Julio</option><option>Agosto</option><option>Septiembre</option><option>Octubre</option><option>Noviembre</option><option>Diciembre</option></select></div>
+    <div><div class="small">Año</div><input id="a" type="text" inputmode="numeric" maxlength="4" placeholder="AAAA"></div>
+  </div>
+  <label class="t">¿Qué prefieres?</label>
+  <div class="pref">
+    <label><input type="radio" name="p" value="Día"> Día</label>
+    <label><input type="radio" name="p" value="Noche"> Noche</label>
+  </div>
+  <button class="go" id="go">¡Descúbrelo!</button>
+  <div class="err" id="err"></div>
+</div>
+<div class="ov" id="ov"><div class="card">
+  <button class="x" id="x" aria-label="Cerrar">&times;</button>
+  <div class="k">Tu Nahual es</div>
+  <h3 id="rn"></h3>
+  <div class="c" id="rc"></div>
+  <div class="d" id="rd"></div>
+  <button class="go" id="ok">Cerrar</button>
+</div></div>
+<script>
+// Los datos viven en archivos por año (Ddia|Mes|Dia/Noche). Cambia BASE por tu direccion de GitHub Pages.
+var BASE="https://soynahualmx.github.io/soynahual-datos/";
+var CACHE={};
+var $=function(i){return document.getElementById(i)};
+['d','a'].forEach(function(i){$(i).addEventListener('input',function(){this.value=this.value.replace(/\D/g,'')})});
+function cerrar(){$('ov').className='ov'}
+$('x').onclick=cerrar;$('ok').onclick=cerrar;
+$('ov').onclick=function(e){if(e.target===this)cerrar()};
+function mostrar(r){
+  if(r){$('rn').textContent=r[0];$('rc').textContent=r[1];$('rd').textContent=r[2];
+    document.querySelector('.card .k').textContent='Tu Nahual es'}
+  else{$('rn').textContent='Aún no lo encontramos';$('rc').textContent='';
+    $('rd').textContent='No tenemos registrado tu Nahual para esa fecha. Revisa tus datos o escríbenos.';
+    document.querySelector('.card .k').textContent='Resultado'}
+  $('ov').className='ov on';
+}
+$('go').onclick=function(){
+  var d=parseInt($('d').value,10),m=$('m').value,a=parseInt($('a').value,10),
+      pe=document.querySelector('input[name=p]:checked'),err=$('err');
+  if(!d||d<1||d>31){err.textContent='Escribe un día válido (1 a 31).';return}
+  if(!m){err.textContent='Elige tu mes.';return}
+  if(!a||$('a').value.length!==4||a<1900||a>2026){err.textContent='Escribe tu año con 4 números.';return}
+  if(!pe){err.textContent='Elige si prefieres Día o Noche.';return}
+  err.textContent='';
+  var k=d+"|"+m+"|"+pe.value;
+  if(CACHE[a]){mostrar(CACHE[a][k]);return}
+  fetch(BASE+a+".json").then(function(r){if(!r.ok)throw 0;return r.json()})
+   .then(function(j){CACHE[a]=j;mostrar(j[k])})
+   .catch(function(){mostrar(null)});
+};
+</script></body></html>
+<style>@media(max-width:450px){.box{padding:16px 10px}h2{font-size:30px}p.sub{white-space:normal;font-size:13px}label.t{font-size:15px}.small{font-size:12px}.row{gap:6px}input,select{height:38px;font-size:13px;padding:0 6px}.pref{gap:8px}.pref label{font-size:13px;padding:8px}}</style>
